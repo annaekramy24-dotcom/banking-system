@@ -49,6 +49,6 @@ void Employee::editClient(int id, string name, string password, double balance) 
     }
 
     FileManager fm;
-    fm.UpdateClient(updated);
+    fm.updateClient(updated);
     cout << "Client updated" << endl;
 }
