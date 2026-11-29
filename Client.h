@@ -1,11 +1,11 @@
 #pragma once
 #include <iostream>
 #include <string>
-#include "person.cpp"
-#include "Validation.cpp"
+#include "person.h"
+#include "Validation.h"
 using namespace std;
 
-class Client : public Person {
+class Client : public Person{
 private:
     double balance = 1500;
 

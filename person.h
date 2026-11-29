@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include "Validation.cpp"
+#include "Validation.h"
 using namespace std;
 class Person {
 private:
