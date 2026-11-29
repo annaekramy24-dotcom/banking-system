@@ -18,26 +18,38 @@ vector<string> Parser::split(string line) {
 }
 
 static bool unpack(const string& line, int& id, string& name, string& password, double& value) {
+    id = 0;
+    value = 0.0;
+    name.clear();
+    password.clear();
+
     vector<string> p = Parser::split(line);
-    if (p.size() < 4)
+    if (p.size() != 4)
         return false;
+
     try {
         id = stoi(p[0]);
-        value = stod(p[p.size() - 1]);
+        value = stod(p[3]);
     } catch (...) {
+        id = 0;
+        value = 0.0;
         return false;
     }
+
     name = p[1];
     password = p[2];
-    for (size_t i = 3; i + 1 < p.size(); i++)
-        password += FIELD_DELIMITER + p[i];
     return true;
 }
+
 Client Parser::parseToClient(string line) {
     Client c;
-    int id; string name, password; double balance;
+    int id = 0;
+    string name, password;
+    double balance = 0.0;
+
     if (!unpack(line, id, name, password, balance))
         return c;
+
     c.setId(id);
     c.setName(name);
     c.setPassword(password);
@@ -47,9 +59,13 @@ Client Parser::parseToClient(string line) {
 
 Employee Parser::parseToEmployee(string line) {
     Employee e;
-    int id; string name, password; double salary;
+    int id = 0;
+    string name, password;
+    double salary = 0.0;
+
     if (!unpack(line, id, name, password, salary))
         return e;
+
     e.setId(id);
     e.setName(name);
     e.setPassword(password);
@@ -59,9 +75,13 @@ Employee Parser::parseToEmployee(string line) {
 
 Admin Parser::parseToAdmin(string line) {
     Admin a;
-    int id; string name, password; double salary;
+    int id = 0;
+    string name, password;
+    double salary = 0.0;
+
     if (!unpack(line, id, name, password, salary))
         return a;
+
     a.setId(id);
     a.setName(name);
     a.setPassword(password);

@@ -17,9 +17,14 @@ static void appendLine(const string& fileName, int id, const string& name,  //co
     ofstream out(fileName.c_str(), ios::app); //ofstream: to write in files  //out: name of stream file 
     //filename: esm el file that will be opened  // .c_str(): converts strings to c style strings
     //ios::app : writes in the last file
+    if (!out.is_open())
+        return;
+
     out << id << FIELD_DELIMITER << name << FIELD_DELIMITER << password  //writing the data in th file
         << FIELD_DELIMITER << fixed << setprecision(2) << value << endl;
+    out.close();
 }
+
 //function to read line from file
 static bool readLine(ifstream& in, string& line) {  //ifstream& in:takes the files stram by refrence to read from it without changing it
   // string& line : takes string by refrence and put it in the line we read
@@ -34,26 +39,33 @@ static bool readLine(ifstream& in, string& line) {  //ifstream& in:takes the fil
     return false;
 }
 
-
 void FilesHelper::saveLast(string fileName, int id) { // saves the last id in a lonely file
-    ofstream out(fileName.c_str());   //opens a write file and clears tha past data
+    ofstream out(fileName.c_str(), ios::trunc);   //opens a write file and clears tha past data
+    if (!out.is_open())
+        return;
+
     out << id;
+    out.close();
 }
 
 int FilesHelper::getLast(string fileName) {  //to read the last saved id
     ifstream in(fileName.c_str()); //open the file using ifstream
+    if (!in.is_open())
+        return 0;
 
     int id = 0;
 
-    if (in >> id)    //try to read the id from the file if done return true if no put zero
-        return id;
+    if (!(in >> id))    //try to read the id from the file if done return true if no put zero
+        id = 0;
 
-    return 0;
+    in.close();
+    return id;
 }
-      //saving a new client
+
+//saving a new client
 void FilesHelper::saveClient(Client c) { //bneb3at el data bta3t el client using appendline function to add it in clients file
     appendLine(CLIENTS_FILE, c.getId(), c.getName(), c.getPassword(), c.getBalance());
-saveLast(CLIENTS_LAST_ID_FILE, c.getId()); //save the last id
+    saveLast(CLIENTS_LAST_ID_FILE, c.getId()); //save the last id
 }
 
 void FilesHelper::saveEmployee(string fileName, string lastIdFile, Employee e) {  //same as the function before
@@ -126,6 +138,7 @@ void FilesHelper::fetchAdmins() {  //same as the past function
 
     in.close();
 }
+
 //function for clearing the data in the file and make the id zero
 void FilesHelper::clearFile(string fileName, string lastIdFile) {    
     ofstream out(fileName.c_str(), ios::trunc); //opened using ofstream  //ios::trunc: deleting all the data in the file and zeroing the id
