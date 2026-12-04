@@ -5,7 +5,7 @@ using namespace std;
 
 class FileManager : public DataSourceInterface {
 public:
-   
+
     void addClient(Client obj) override;
     void addEmployee(Employee obj) override;
     void addAdmin(Admin obj) override;
@@ -25,6 +25,7 @@ public:
     void removeAllEmployees() override;
     void removeAllAdmins() override;
 
+  
     void UpdateClient();
     void UpdateEmployee();
     void UpdateAdmin();
