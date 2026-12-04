@@ -53,7 +53,7 @@ void FileManager::removeAllAdmins()
     FilesHelper::clearFile(ADMINS_FILE, ADMINS_LAST_ID_FILE);
 }
 
-void FileManager::updateClient(Client obj)
+void FileManager::updateClient(Client obj) ///logic
 {
     FilesHelper::fetchClients();
 

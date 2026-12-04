@@ -2,7 +2,7 @@
 #include <stdexcept>
 using namespace std;
 
-vector<string> Parser::split(string line) {
+vector<string> Parser::split(string line) { //string stream
     vector<string> parts;
     string current;
     for (size_t i = 0; i < line.size(); i++) {
@@ -30,7 +30,7 @@ static bool unpack(const string& line, int& id, string& name, string& password, 
     try {
         id = stoi(p[0]);
         value = stod(p[3]);
-    } catch (...) {
+    } catch (...) { ///
         id = 0;
         value = 0.0;
         return false;
@@ -48,7 +48,7 @@ Client Parser::parseToClient(string line) {
     double balance = 0.0;
 
     if (!unpack(line, id, name, password, balance))
-        return c;
+        return c;          ////logicc
 
     c.setId(id);
     c.setName(name);

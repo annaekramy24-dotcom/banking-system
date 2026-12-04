@@ -3,7 +3,7 @@
 #include "FilesHelper.h"
 using namespace std;
 
-void Employee::addClient(Client& client) {
+void Employee::addClient(Client& client) {  //fe el vector m4 el file
     FileManager fm;
     client.setId(FilesHelper::getLast(CLIENTS_LAST_ID_FILE) + 1);
     fm.addClient(client);

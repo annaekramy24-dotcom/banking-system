@@ -48,7 +48,7 @@ int FilesHelper::getLast(string fileName) {
 
     int id = 0;
 
-    if (!(in >> id))
+    if (!(in >> id)) //
         id = 0;
 
     in.close();
@@ -137,7 +137,7 @@ void FilesHelper::clearFile(string fileName, string lastIdFile) {
     saveLast(lastIdFile, 0);
 
     if (fileName == CLIENTS_FILE)
-        clients.clear();
+        clients.clear();   //clear data fe el file m4 el vector
 
     else if (fileName == EMPLOYEES_FILE)
         employees.clear();
