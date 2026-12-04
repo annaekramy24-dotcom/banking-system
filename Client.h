@@ -1,15 +1,18 @@
 #pragma once
 #include <iostream>
 #include <string>
-#include "person.h"
+#include <vector>
+#include "Person.h"
 #include "Validation.h"
 using namespace std;
 
-class Client : public Person{
+class Client : public Person {
 private:
     double balance = 1500;
 
 public:
+    static vector<Client> clients;
+
     bool setBalance(double b) {
         if (Validation::checkBalance(b)) {
             balance = b;
