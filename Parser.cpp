@@ -2,7 +2,7 @@
 #include <stdexcept>
 using namespace std;
 
-vector<string> Parser::split(string line) { //string stream
+vector<string> Parser::split(string line) {
     vector<string> parts;
     string current;
     for (size_t i = 0; i < line.size(); i++) {
@@ -33,28 +33,15 @@ Client Parser::parseToClient(string line) {
     int id;
     double balance;
     try {
-        id = stoi(p[0]);
-        value = stod(p[3]);
+        id = stoi(parts[0]);
+        balance = stod(parts[parts.size() - 1]);
     } catch (...) {
-        id = 0;
-        value = 0.0;
-        return false;
+        throw invalid_argument("Invalid client line: " + line);
     }
+    if (id <= 0)
+        throw invalid_argument("Invalid client id: " + line);
 
-    name = p[1];
-    password = p[2];
-    return true;
-}
-
-Client Parser::parseToClient(string line) {
     Client c;
-    int id = 0;
-    string name, password;
-    double balance = 0.0;
-
-    if (!unpack(line, id, name, password, balance))
-        return c;
-
     c.setId(id);
     if (!c.setName(parts[1]) || !c.setPassword(joinPassword(parts)) || !c.setBalance(balance))
         throw invalid_argument("Invalid client data: " + line);

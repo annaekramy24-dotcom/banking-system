@@ -1,5 +1,4 @@
 #pragma once
-#include <iostream>
 #include <string>
 #include <vector>
 #include "Person.h"
@@ -12,7 +11,7 @@ private:
     double salary = 5000;
 
 public:
-  
+    // All employees currently in memory (loaded from employees.txt at start-up)
     static vector<Employee> employees;
 
     bool setSalary(double s) {
@@ -23,16 +22,12 @@ public:
         return false;
     }
 
-    double getSalary() const { return salary; }
+    double getSalary() const;
+    void display() const;
 
-    void display() const {
-        cout << "Employee ID: " << getId() << endl;
-        cout << "Employee Name: " << getName() << endl;
-        cout << "Employee Salary: " << salary << endl;
-    }
-
+    // ---- Phase 2 (5.6): employee management operations (defined in Employee.cpp) ----
     void addClient(Client& client);
-    Client* searchClient(int id); 
+    Client* searchClient(int id);   // points INTO Client::clients (do not delete) or nullptr
     void listClient();
     void editClient(int id, string name, string password, double balance);
 };

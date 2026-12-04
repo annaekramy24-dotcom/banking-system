@@ -30,15 +30,12 @@ void FilesHelper::saveLast(string fileName, int id) {
 int FilesHelper::getLast(string fileName) {
     ifstream in(fileName.c_str());
     int id = 0;
-
-    if (!(in >> id))
-        id = 0;
-
-    in.close();
-    return id;
+    if (in >> id)
+        return id;
+    return 0;
 }
 
-void FilesHelper::saveClient(Client c) {
+void FilesHelper::saveClient(Client c) {  //getlast id
     appendLine(CLIENTS_FILE, c.getId(), c.getName(), c.getPassword(), c.getBalance());
     saveLast(CLIENTS_LAST_ID_FILE, c.getId());
 }
@@ -51,52 +48,60 @@ void FilesHelper::saveEmployee(string fileName, string lastIdFile, Employee e) {
 void FilesHelper::fetchClients() {
     Client::clients.clear();
     ifstream in(CLIENTS_FILE.c_str());
-    string line;
+    if (!in.is_open()) 
+        return;
+
+    string line; 
+
     while (readLine(in, line)) {
-        try {
-            Client::clients.push_back(Parser::parseToClient(line));
-        } catch (const invalid_argument& e) {
-            cerr << "Skipped bad line in " << CLIENTS_FILE << ": " << e.what() << endl;
-        }
+        Client c = Parser::parseToClient(line); 
+
+        if (c.getId() != 0) 
+          Client::  clients.push_back(c);  
     }
+
+    in.close(); 
 }
 
 void FilesHelper::fetchEmployees() {
     Employee::employees.clear();
     ifstream in(EMPLOYEES_FILE.c_str());
+      if (!in.is_open())
+        return;
+
     string line;
+
     while (readLine(in, line)) {
-        try {
-            Employee::employees.push_back(Parser::parseToEmployee(line));
-        } catch (const invalid_argument& e) {
-            cerr << "Skipped bad line in " << EMPLOYEES_FILE << ": " << e.what() << endl;
-        }
+        Employee e = Parser::parseToEmployee(line);
+
+        if (e.getId() != 0)
+          Employee:: employees.push_back(e);
     }
+
+    in.close();
+
 }
 
 void FilesHelper::fetchAdmins() {
     Admin::admins.clear();
     ifstream in(ADMINS_FILE.c_str());
+      if (!in.is_open())
+        return;
+
     string line;
+
     while (readLine(in, line)) {
-        try {
-            Admin::admins.push_back(Parser::parseToAdmin(line));
-        } catch (const invalid_argument& e) {
-            cerr << "Skipped bad line in " << ADMINS_FILE << ": " << e.what() << endl;
-        }
+        Admin a = Parser::parseToAdmin(line);
+
+        if (a.getId() != 0)
+          Admin:: admins.push_back(a);
     }
+
+    in.close();
+
 }
 
 void FilesHelper::clearFile(string fileName, string lastIdFile) {
     ofstream out(fileName.c_str(), ios::trunc);
     saveLast(lastIdFile, 0);
-
-    if (fileName == CLIENTS_FILE)
-        clients.clear();
-
-    else if (fileName == EMPLOYEES_FILE)
-        employees.clear();
-
-    else if (fileName == ADMINS_FILE)
-        admins.clear();
 }

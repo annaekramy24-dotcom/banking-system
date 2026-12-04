@@ -52,29 +52,10 @@ void FileManager::removeAllAdmins() {
     FilesHelper::clearFile(ADMINS_FILE, ADMINS_LAST_ID_FILE);
 }
 
-void FileManager::updateClient(Client obj)
-{
-    FilesHelper::fetchClients();
-
-    for (int i = 0; i < FilesHelper::clients.size(); i++)
-    {
-        if (FilesHelper::clients[i].getId() == obj.getId())
-        {
-            FilesHelper::clients[i] = obj;
-            break;
-        }
-    }
-    ofstream out(CLIENTS_FILE);
-
-    for (int i = 0; i < FilesHelper::clients.size(); i++)
-    {
-        Client c = FilesHelper::clients[i];
-
-        out << c.getId() << FIELD_DELIMITER
-            << c.getName() << FIELD_DELIMITER
-            << c.getPassword() << FIELD_DELIMITER
-            << fixed << setprecision(2) << c.getBalance() << endl;
-    }
+void FileManager::UpdateClient() {
+    FilesHelper::clearFile(CLIENTS_FILE, CLIENTS_LAST_ID_FILE);
+    for (size_t i = 0; i < Client::clients.size(); i++)
+        FilesHelper::saveClient(Client::clients[i]);
 }
 
 void FileManager::UpdateEmployee() {
