@@ -1,34 +1,32 @@
 #include "Employee.h"
 #include "File Manager.h"
-#include "FilesHelper.h"
 using namespace std;
+
+vector<Employee> Employee::employees;
 
 void Employee::addClient(Client& client) {  //fe el vector m4 el file
     FileManager fm;
-    client.setId(FilesHelper::getLast(CLIENTS_LAST_ID_FILE) + 1);
-    fm.addClient(client);
+   
+    client.setId(Client::clients.empty() ? 1 : Client::clients.back().getId() + 1);
+    fm.addClient(client); 
     cout << "Client added with ID: " << client.getId() << endl;
 }
 
 Client* Employee::searchClient(int id) {
-    FileManager fm;
-    vector<Client> all = fm.getAllClients();
-    for (size_t i = 0; i < all.size(); i++) {
-        if (all[i].getId() == id)
-            return new Client(all[i]);
+    for (size_t i = 0; i < Client::clients.size(); i++) {
+        if (Client::clients[i].getId() == id)
+            return &Client::clients[i];
     }
     return nullptr;
 }
 
 void Employee::listClient() {
-    FileManager fm;
-    vector<Client> all = fm.getAllClients();
-    if (all.empty()) {
+    if (Client::clients.empty()) {
         cout << "No clients found" << endl;
         return;
     }
-    for (size_t i = 0; i < all.size(); i++) {
-        all[i].display();
+    for (size_t i = 0; i < Client::clients.size(); i++) {
+        Client::clients[i].display();
         cout << "-------------------" << endl;
     }
 }
@@ -41,14 +39,13 @@ void Employee::editClient(int id, string name, string password, double balance) 
     }
 
     Client updated = *found;
-    delete found;
-
     if (!updated.setName(name) || !updated.setPassword(password) || !updated.setBalance(balance)) {
         cout << "Invalid data, client was not updated" << endl;
         return;
     }
 
+    *found = updated;          
     FileManager fm;
-    fm.updateClient(updated);
+    fm.UpdateClient();          
     cout << "Client updated" << endl;
 }

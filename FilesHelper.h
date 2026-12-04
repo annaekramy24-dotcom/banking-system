@@ -1,6 +1,5 @@
 #pragma once
 #include <string>
-#include <vector>
 #include "Client.h"
 #include "Employee.h"
 #include "Admin.h"
@@ -15,16 +14,17 @@ const string ADMINS_LAST_ID_FILE = "adminsLastId.txt";
 
 class FilesHelper {
 public:
-    static vector<Client> clients;
-    static vector<Employee> employees;
-    static vector<Admin> admins;
-
     static void saveLast(string fileName, int id);
     static int getLast(string fileName);
+
+
     static void saveClient(Client c);
     static void saveEmployee(string fileName, string lastIdFile, Employee e);
+
+ 
     static void fetchClients();
     static void fetchEmployees();
     static void fetchAdmins();
+
     static void clearFile(string fileName, string lastIdFile);
 };

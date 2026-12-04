@@ -1,59 +1,58 @@
 #include "File Manager.h"
 #include "FilesHelper.h"
-#include <fstream>
-#include <iomanip>
-#include "Parser.h"
 using namespace std;
 
-void FileManager::addClient(Client obj)
-{
-    FilesHelper::saveClient(obj);
+
+void FileManager::addClient(Client obj) {
+    Client::clients.push_back(obj);
+    FilesHelper::saveClient(obj);                                           
 }
 
-void FileManager::addEmployee(Employee obj)
-{
-    FilesHelper::saveEmployee(EMPLOYEES_FILE, EMPLOYEES_LAST_ID_FILE, obj);
+void FileManager::addEmployee(Employee obj) {
+    Employee::employees.push_back(obj);
+    FilesHelper::saveEmployee(EMPLOYEES_FILE, EMPLOYEES_LAST_ID_FILE, obj); 
 }
 
-void FileManager::addAdmin(Admin obj)
-{
-    FilesHelper::saveEmployee(ADMINS_FILE, ADMINS_LAST_ID_FILE, obj);
+void FileManager::addAdmin(Admin obj) {
+    Admin::admins.push_back(obj);
+    FilesHelper::saveEmployee(ADMINS_FILE, ADMINS_LAST_ID_FILE, obj);       
 }
 
-vector<Client> FileManager::getAllClients()
-{
+
+vector<Client> FileManager::getAllClients() { return Client::clients; }
+vector<Employee> FileManager::getAllEmployees() { return Employee::employees; }
+vector<Admin> FileManager::getAllAdmins() { return Admin::admins; }
+
+
+vector<Client> FileManager::fetchAllClients() {
     FilesHelper::fetchClients();
-    return FilesHelper::clients;
+    return Client::clients;
 }
 
-vector<Employee> FileManager::getAllEmployees()
-{
+vector<Employee> FileManager::fetchAllEmployees() {
     FilesHelper::fetchEmployees();
-    return FilesHelper::employees;
+    return Employee::employees;
 }
 
-vector<Admin> FileManager::getAllAdmins()
-{
+vector<Admin> FileManager::fetchAllAdmins() {
     FilesHelper::fetchAdmins();
-    return FilesHelper::admins;
+    return Admin::admins;
 }
 
-void FileManager::removeAllClients()
-{
+
+void FileManager::removeAllClients() {
     FilesHelper::clearFile(CLIENTS_FILE, CLIENTS_LAST_ID_FILE);
 }
 
-void FileManager::removeAllEmployees()
-{
+void FileManager::removeAllEmployees() {
     FilesHelper::clearFile(EMPLOYEES_FILE, EMPLOYEES_LAST_ID_FILE);
 }
 
-void FileManager::removeAllAdmins()
-{
+void FileManager::removeAllAdmins() {
     FilesHelper::clearFile(ADMINS_FILE, ADMINS_LAST_ID_FILE);
 }
 
-void FileManager::updateClient(Client obj) ///logic
+void FileManager::updateClient(Client obj)
 {
     FilesHelper::fetchClients();
 
@@ -78,54 +77,14 @@ void FileManager::updateClient(Client obj) ///logic
     }
 }
 
-void FileManager::updateEmployee(Employee obj)
-{
-    FilesHelper::fetchEmployees();
-
-    for (int i = 0; i < FilesHelper::employees.size(); i++)
-    {
-        if (FilesHelper::employees[i].getId() == obj.getId())
-        {
-            FilesHelper::employees[i] = obj;
-            break;
-        }
-    }
-
-    ofstream out(EMPLOYEES_FILE);
-
-    for (int i = 0; i < FilesHelper::employees.size(); i++)
-    {
-        Employee e = FilesHelper::employees[i];
-
-        out << e.getId() << FIELD_DELIMITER
-            << e.getName() << FIELD_DELIMITER
-            << e.getPassword() << FIELD_DELIMITER
-            << fixed << setprecision(2) << e.getSalary() << endl;
-    }
+void FileManager::UpdateEmployee() {
+    FilesHelper::clearFile(EMPLOYEES_FILE, EMPLOYEES_LAST_ID_FILE);
+    for (size_t i = 0; i < Employee::employees.size(); i++)
+        FilesHelper::saveEmployee(EMPLOYEES_FILE, EMPLOYEES_LAST_ID_FILE, Employee::employees[i]);
 }
 
-void FileManager::updateAdmin(Admin obj)
-{
-    FilesHelper::fetchAdmins();
-
-    for (int i = 0; i < FilesHelper::admins.size(); i++)
-    {
-        if (FilesHelper::admins[i].getId() == obj.getId())
-        {
-            FilesHelper::admins[i] = obj;
-            break;
-        }
-    }
-
-    ofstream out(ADMINS_FILE);
-
-    for (int i = 0; i < FilesHelper::admins.size(); i++)
-    {
-        Admin a = FilesHelper::admins[i];
-
-        out << a.getId() << FIELD_DELIMITER
-            << a.getName() << FIELD_DELIMITER
-            << a.getPassword() << FIELD_DELIMITER
-            << fixed << setprecision(2) << a.getSalary() << endl;
-    }
+void FileManager::UpdateAdmin() {
+    FilesHelper::clearFile(ADMINS_FILE, ADMINS_LAST_ID_FILE);
+    for (size_t i = 0; i < Admin::admins.size(); i++)
+        FilesHelper::saveEmployee(ADMINS_FILE, ADMINS_LAST_ID_FILE, Admin::admins[i]);
 }

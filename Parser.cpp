@@ -17,20 +17,25 @@ vector<string> Parser::split(string line) { //string stream
     return parts;
 }
 
-static bool unpack(const string& line, int& id, string& name, string& password, double& value) {
-    id = 0;
-    value = 0.0;
-    name.clear();
-    password.clear();
 
-    vector<string> p = Parser::split(line);
-    if (p.size() != 4)
-        return false;
+static string joinPassword(const vector<string>& parts) {
+    string password = parts[2];
+    for (size_t i = 3; i + 1 < parts.size(); i++)
+        password += FIELD_DELIMITER + parts[i];
+    return password;
+}
 
+Client Parser::parseToClient(string line) {
+    vector<string> parts = split(line);
+    if (parts.size() < 4)
+        throw invalid_argument("Invalid client line: " + line);
+
+    int id;
+    double balance;
     try {
         id = stoi(p[0]);
         value = stod(p[3]);
-    } catch (...) { ///
+    } catch (...) {
         id = 0;
         value = 0.0;
         return false;
@@ -48,43 +53,56 @@ Client Parser::parseToClient(string line) {
     double balance = 0.0;
 
     if (!unpack(line, id, name, password, balance))
-        return c;          ////logicc
+        return c;
 
     c.setId(id);
-    c.setName(name);
-    c.setPassword(password);
-    c.setBalance(balance);
+    if (!c.setName(parts[1]) || !c.setPassword(joinPassword(parts)) || !c.setBalance(balance))
+        throw invalid_argument("Invalid client data: " + line);
     return c;
 }
 
 Employee Parser::parseToEmployee(string line) {
+    vector<string> parts = split(line);
+    if (parts.size() < 4)
+        throw invalid_argument("Invalid employee line: " + line);
+
+    int id;
+    double salary;
+    try {
+        id = stoi(parts[0]);
+        salary = stod(parts[parts.size() - 1]);
+    } catch (...) {
+        throw invalid_argument("Invalid employee line: " + line);
+    }
+    if (id <= 0)
+        throw invalid_argument("Invalid employee id: " + line);
+
     Employee e;
-    int id = 0;
-    string name, password;
-    double salary = 0.0;
-
-    if (!unpack(line, id, name, password, salary))
-        return e;
-
     e.setId(id);
-    e.setName(name);
-    e.setPassword(password);
-    e.setSalary(salary);
+    if (!e.setName(parts[1]) || !e.setPassword(joinPassword(parts)) || !e.setSalary(salary))
+        throw invalid_argument("Invalid employee data: " + line);
     return e;
 }
 
 Admin Parser::parseToAdmin(string line) {
+    vector<string> parts = split(line);
+    if (parts.size() < 4)
+        throw invalid_argument("Invalid admin line: " + line);
+
+    int id;
+    double salary;
+    try {
+        id = stoi(parts[0]);
+        salary = stod(parts[parts.size() - 1]);
+    } catch (...) {
+        throw invalid_argument("Invalid admin line: " + line);
+    }
+    if (id <= 0)
+        throw invalid_argument("Invalid admin id: " + line);
+
     Admin a;
-    int id = 0;
-    string name, password;
-    double salary = 0.0;
-
-    if (!unpack(line, id, name, password, salary))
-        return a;
-
     a.setId(id);
-    a.setName(name);
-    a.setPassword(password);
-    a.setSalary(salary);
+    if (!a.setName(parts[1]) || !a.setPassword(joinPassword(parts)) || !a.setSalary(salary))
+        throw invalid_argument("Invalid admin data: " + line);
     return a;
 }

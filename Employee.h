@@ -1,8 +1,9 @@
 #pragma once
 #include <iostream>
 #include <string>
+#include <vector>
+#include "Person.h"
 #include "Client.h"
-#include "person.h"
 #include "Validation.h"
 using namespace std;
 
@@ -11,6 +12,9 @@ private:
     double salary = 5000;
 
 public:
+  
+    static vector<Employee> employees;
+
     bool setSalary(double s) {
         if (Validation::checkSalary(s)) {
             salary = s;
@@ -26,9 +30,9 @@ public:
         cout << "Employee Name: " << getName() << endl;
         cout << "Employee Salary: " << salary << endl;
     }
-void addClient(Client& client);
-    Client* searchClient(int id);   
+
+    void addClient(Client& client);
+    Client* searchClient(int id); 
     void listClient();
     void editClient(int id, string name, string password, double balance);
-
 };
