@@ -4,9 +4,9 @@
 
 class EmployeeManager {
 public:
-    void printEmployeeMenu();
-    void newClient(Employee* employee);
-    void listAllClients(Employee* employee);
-    void searchForClient(Employee* employee);
-    void editClientInfo(Employee* employee);
+    static void printEmployeeMenu();
+    static void newClient(Employee* employee);
+    static void listAllClients(Employee* employee);
+    static void searchForClient(Employee* employee);
+    static void editClientInfo(Employee* employee);
 };
