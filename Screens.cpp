@@ -1,0 +1,109 @@
+#include "Screens.h"
+#include <iostream>
+#include <string>
+#include "Admin.h"
+#include "AdminManager.h"
+#include "Client.h"
+#include "ClientManager.h"
+#include "Employee.h"
+#include "EmployeeManager.h"
+#include "FileManager.h"
+#include "Input.h"
+using namespace std;
+
+
+int Screens::loginAs() {
+    loginOptions();
+    cout << "Enter your choice: ";
+
+    int choice;
+    if (!(cin >> choice)) {
+        if (cin.eof())
+            return 4;           // input ended: exit
+        cin.clear();
+        skipRestOfLine();
+        return -1;
+    }
+    skipRestOfLine();
+    return choice;
+}
+
+void Screens::loginScreen(int c) {
+    double idValue;
+    string password;
+
+    if (!readDouble("Enter ID: ", idValue)) return;
+    if (!readText("Enter password: ", password)) return;
+    int id = (int)idValue;
+
+    if (c == 1) {
+        Client* client = ClientManager::login(id, password);
+        if (client == nullptr) { cout << "Invalid ID or password" << endl; return; }
+        cout << "Welcome, " << client->getName() << endl;
+        while (client != nullptr && ClientManager::clientOptions(client))
+            client = findClient(id);
+        logout();
+    }
+    else if (c == 2) {
+        Employee* employee = EmployeeManager::login(id, password);
+        if (employee == nullptr) { cout << "Invalid ID or password" << endl; return; }
+        cout << "Welcome, " << employee->getName() << endl;
+        while (employee != nullptr && EmployeeManager::employeeOptions(employee))
+            employee = findEmployee(id);
+        logout();
+    }
+    else if (c == 3) {
+        Admin* admin = AdminManager::login(id, password);
+        if (admin == nullptr) { cout << "Invalid ID or password" << endl; return; }
+        cout << "Welcome, " << admin->getName() << endl;
+        while (admin != nullptr && AdminManager::AdminOptions(admin))
+            admin = findAdmin(id);
+        logout();
+    }
+}
+
+void Screens::invalid(int c) {
+    if (c == -1)
+        cout << "Invalid input, please enter a number" << endl;
+    else
+        cout << "Invalid choice: " << c << endl;
+}
+
+void Screens::logout() {
+    cout << "You have been logged out" << endl;
+}
+
+void Screens::runApp() {
+    FileManager fm;
+
+    // Load the files into the vectors
+    fm.fetchAllClients();
+    fm.fetchAllEmployees();
+    fm.fetchAllAdmins();
+
+    // First run: there must be at least one admin to log in with
+    if (Admin::admins.empty()) {
+        Admin admin;
+        admin.setId(1);
+        admin.setName("Default Admin");
+        admin.setPassword("admin1234");
+        admin.setSalary(10000);
+        fm.addAdmin(admin);
+        cout << "First run: default admin created (ID 1, password admin1234)" << endl;
+    }
+
+    bankName();
+    welcome();
+
+    while (true) {
+        int c = loginAs();
+        if (c == 4)
+            break;
+        if (c >= 1 && c <= 3)
+            loginScreen(c);
+        else
+            invalid(c);
+    }
+
+    cout << "Goodbye" << endl;
+}
