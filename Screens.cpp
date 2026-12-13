@@ -107,3 +107,20 @@ void Screens::runApp() {
 
     cout << "Goodbye" << endl;
 }
+void Screens::bankName() {
+    cout << "=====================================\n";
+    cout << "         ROUTE BANKING SYSTEM        \n";
+    cout << "=====================================\n";
+}
+
+void Screens::welcome() {
+    cout << "Welcome to our Bank System!\n";
+}
+
+void Screens::loginOptions() {
+    cout << "\n--- Login As ---\n";
+    cout << "1. Client\n";
+    cout << "2. Employee\n";
+    cout << "3. Admin\n";
+    cout << "4. Exit\n";
+}

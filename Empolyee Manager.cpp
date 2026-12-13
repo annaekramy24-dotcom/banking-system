@@ -130,3 +130,52 @@ void EmployeeManager::editClientInfo(Employee* employee) {
 
     employee->editClient(id, name, password, balance);
 }
+Employee* EmployeeManager::login(int id, string password) {
+    for (size_t i = 0; i < Employee::employees.size(); i++) {
+        if (Employee::employees[i].getId() == id &&
+            Employee::employees[i].getPassword() == password) {
+            return &Employee::employees[i];
+        }
+    }
+    return nullptr;
+}
+
+bool EmployeeManager::employeeOptions(Employee* employee) {
+    if (employee == nullptr) {
+        cout << "Invalid employee\n";
+        return false;
+    }
+
+    printEmployeeMenu();
+
+    int choice;
+    if (!(cin >> choice)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid choice\n";
+        return true;
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    switch (choice) {
+    case 1:
+        newClient(employee);
+        break;
+    case 2:
+        listAllClients(employee);
+        break;
+    case 3:
+        searchForClient(employee);
+        break;
+    case 4:
+        editClientInfo(employee);
+        break;
+    case 5:
+        return false;
+    default:
+        cout << "Invalid choice\n";
+        break;
+    }
+
+    return true;
+}
