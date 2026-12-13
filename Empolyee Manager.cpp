@@ -1,6 +1,9 @@
 #include "Empolyee Manager.h"
 #include <iostream>
 #include <limits>
+#include "ClientManager.h"
+#include "File Manager.h"
+#include "Input.h"
 using namespace std;
 
 void EmployeeManager::printEmployeeMenu() {
@@ -9,7 +12,9 @@ void EmployeeManager::printEmployeeMenu() {
     cout << "2. List All Clients\n";
     cout << "3. Search For Client\n";
     cout << "4. Edit Client Information\n";
-    cout << "5. Logout\n";
+    cout << "5. Display My Information\n";
+    cout << "6. Update Password\n";
+    cout << "7. Logout\n";
     cout << "Enter your choice: ";
 }
 
@@ -19,38 +24,26 @@ void EmployeeManager::newClient(Employee* employee) {
         return;
     }
 
-    string name, password;
-    double balance;
-
-    cout << "Enter client name: ";
-    cin >> name;
-
-    cout << "Enter password: ";
-    cin >> password;
-
-    cout << "Enter initial balance: ";
-    if (!(cin >> balance)) {
-        cout << "Invalid balance input\n";
-        cin.clear();
-      
-        return;
-    }
-
     Client client;
+    string text;
+    double value;
 
-    if (!client.setName(name)) {
-        cout << "Invalid name\n";
-        return;
+    while (true) {
+        if (!readText("Enter client name: ", text)) return;
+        if (client.setName(text)) break;
+        cout << "Invalid name (letters and spaces only, 3-40 characters)\n";
     }
 
-    if (!client.setPassword(password)) {
-        cout << "Invalid password\n";
-        return;
+    while (true) {
+        if (!readText("Enter client password: ", text)) return;
+        if (client.setPassword(text)) break;
+        cout << "Invalid password (8-20 characters, no spaces)\n";
     }
 
-    if (!client.setBalance(balance)) {
-        cout << "Invalid balance\n";
-        return;
+    while (true) {
+        if (!readDouble("Enter initial balance (minimum 1500): ", value)) return;
+        if (client.setBalance(value)) break;
+        cout << "Balance must be at least 1500\n";
     }
 
     employee->addClient(client);
@@ -71,17 +64,10 @@ void EmployeeManager::searchForClient(Employee* employee) {
         return;
     }
 
-    int id;
+    double id;
+    if (!readDouble("Enter Client ID: ", id)) return;
 
-    cout << "Enter Client ID: ";
-    if (!(cin >> id)) {
-        cout << "Invalid ID\n";
-        cin.clear();
-        
-        return;
-    }
-
-    Client* found = employee->searchClient(id);
+    Client* found = employee->searchClient((int)id);
 
     if (found == nullptr) {
         cout << "Client not found\n";
@@ -97,39 +83,23 @@ void EmployeeManager::editClientInfo(Employee* employee) {
         return;
     }
 
-    int id;
+    double id, balance;
     string name, password;
-    double balance;
 
-    cout << "Enter Client ID: ";
-    if (!(cin >> id)) {
-        cout << "Invalid ID\n";
-        cin.clear();
-      
-        return;
-    }
+    if (!readDouble("Enter Client ID: ", id)) return;
 
-    if (employee->searchClient(id) == nullptr) {
+    if (employee->searchClient((int)id) == nullptr) {
         cout << "Client not found\n";
         return;
     }
 
-    cout << "Enter new name: ";
-    cin >> name;
+    if (!readText("Enter new name: ", name)) return;
+    if (!readText("Enter new password: ", password)) return;
+    if (!readDouble("Enter new balance: ", balance)) return;
 
-    cout << "Enter new password: ";
-    cin >> password;
-
-    cout << "Enter new balance: ";
-    if (!(cin >> balance)) {
-        cout << "Invalid balance\n";
-        cin.clear();
-    
-        return;
-    }
-
-    employee->editClient(id, name, password, balance);
+    employee->editClient((int)id, name, password, balance);   // checks the data and saves
 }
+
 Employee* EmployeeManager::login(int id, string password) {
     for (size_t i = 0; i < Employee::employees.size(); i++) {
         if (Employee::employees[i].getId() == id &&
@@ -150,6 +120,8 @@ bool EmployeeManager::employeeOptions(Employee* employee) {
 
     int choice;
     if (!(cin >> choice)) {
+        if (cin.eof())
+            return false;       // input ended: log out
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << "Invalid choice\n";
@@ -171,6 +143,15 @@ bool EmployeeManager::employeeOptions(Employee* employee) {
         editClientInfo(employee);
         break;
     case 5:
+        employee->display();
+        break;
+    case 6: {
+        ClientManager::updatePassword(employee);
+        FileManager fm;
+        fm.UpdateEmployee();
+        break;
+    }
+    case 7:
         return false;
     default:
         cout << "Invalid choice\n";

@@ -7,7 +7,7 @@
 #include "ClientManager.h"
 #include "Employee.h"
 #include "Empolyee Manager.h"
-#include "FileManager.h"
+#include "File Manager.h"
 #include "Input.h"
 using namespace std;
 
@@ -91,6 +91,29 @@ void Screens::runApp() {
         fm.addAdmin(admin);
         cout << "First run: default admin created (ID 1, password admin1234)" << endl;
     }
+    static Client* findClient(int id) {
+    for (size_t i = 0; i < Client::clients.size(); i++) {
+        if (Client::clients[i].getId() == id)
+            return &Client::clients[i];
+    }
+    return nullptr;
+}
+
+static Employee* findEmployee(int id) {
+    for (size_t i = 0; i < Employee::employees.size(); i++) {
+        if (Employee::employees[i].getId() == id)
+            return &Employee::employees[i];
+    }
+    return nullptr;
+}
+
+static Admin* findAdmin(int id) {
+    for (size_t i = 0; i < Admin::admins.size(); i++) {
+        if (Admin::admins[i].getId() == id)
+            return &Admin::admins[i];
+    }
+    return nullptr;
+}
 
     bankName();
     welcome();
