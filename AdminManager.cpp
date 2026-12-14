@@ -72,3 +72,68 @@ Admin* AdminManager::login(int id, string password) {
 
     return nullptr;
 }
+void AdminManager::newEmployee(Admin* admin) {
+    if (admin == nullptr) return;
+
+    Employee employee;
+    string text;
+    double salary;
+
+    while (true) {
+        if (!readText("Enter employee name: ", text)) return;
+        if (employee.setName(text)) break;
+        cout << "Invalid name" << endl;
+    }
+
+    while (true) {
+        if (!readText("Enter employee password: ", text)) return;
+        if (employee.setPassword(text)) break;
+        cout << "Invalid password" << endl;
+    }
+
+    while (true) {
+        if (!readDouble("Enter employee salary: ", salary)) return;
+        if (employee.setSalary(salary)) break;
+        cout << "Invalid salary" << endl;
+    }
+
+    admin->addEmployee(employee);
+}
+
+void AdminManager::listAllEmployees(Admin* admin) {
+    if (admin != nullptr)
+        admin->listEmployee();
+}
+
+void AdminManager::searchForEmployee(Admin* admin) {
+    if (admin == nullptr) return;
+
+    double id;
+    if (!readDouble("Enter Employee ID: ", id)) return;
+
+    Employee* employee = admin->searchEmployee(static_cast<int>(id));
+    if (employee == nullptr)
+        cout << "Employee not found" << endl;
+    else
+        employee->display();
+}
+
+void AdminManager::editEmployeeInfo(Admin* admin) {
+    if (admin == nullptr) return;
+
+    double id, salary;
+    string name, password;
+
+    if (!readDouble("Enter Employee ID: ", id)) return;
+
+    if (admin->searchEmployee(static_cast<int>(id)) == nullptr) {
+        cout << "Employee not found" << endl;
+        return;
+    }
+
+    if (!readText("Enter new name: ", name)) return;
+    if (!readText("Enter new password: ", password)) return;
+    if (!readDouble("Enter new salary: ", salary)) return;
+
+    admin->editEmployee(static_cast<int>(id), name, password, salary);
+}
