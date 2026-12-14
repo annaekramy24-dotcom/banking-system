@@ -1,15 +1,19 @@
+
 #pragma once
 #include <string>
-#include "Client.h"
 #include "Person.h"
-
+#include "Client.h"
 using namespace std;
-
-class ClientManager
-{
+ 
+class ClientManager {
 public:
     static void printClientMenu();
-    static void updatePassword(Person *person);
-    static Client *login(int id, string password);
-    static bool clientOptions(Client *client);
+ 
+
+    static void updatePassword(Person* person);
+
+    static Client* login(int id, string password);
+ 
+    static bool clientOptions(Client* client);
 };
+ 

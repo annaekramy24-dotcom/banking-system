@@ -1,181 +1,149 @@
 #include "ClientManager.h"
-#include "File Manager.h"
-#include "Admin.h"
 #include <iostream>
-#include <vector>
 #include <limits>
-
+#include "File Manager.h"
 using namespace std;
 
-// Display client menu
-void ClientManager::printClientMenu()
-{
-    cout << "\n===== Client Menu =====\n";
-    cout << "1. Display Information\n";
-    cout << "2. Check Balance\n";
-    cout << "3. Update Password\n";
-    cout << "4. Deposit\n";
-    cout << "5. Withdraw\n";
-    cout << "6. Transfer\n";
-    cout << "7. Logout\n";
-}
 
-// Login client
-Client *ClientManager::login(int id, string password)
-{
-    FileManager fm;
-    vector<Client> clients = fm.getAllClients();
-
-    for (int i = 0; i < clients.size(); i++)
-    {
-        if (clients[i].getId() == id &&
-            clients[i].getPassword() == password)
-        {
-            return new Client(clients[i]);
-        }
+static Client* findClient(int id) {
+    for (size_t i = 0; i < Client::clients.size(); i++) {
+        if (Client::clients[i].getId() == id)
+            return &Client::clients[i];
     }
-
     return nullptr;
 }
 
-// Update password
-void ClientManager::updatePassword(Person *person)
-{
-    if (person == nullptr)
-        return;
-
-    string oldPassword, newPassword;
-
-    cout << "Enter old password: ";
-    cin >> oldPassword;
-
-    if (person->getPassword() != oldPassword)
-    {
-        cout << "Incorrect password!\n";
-        return;
-    }
-
-    cout << "Enter new password: ";
-    cin >> newPassword;
-
-    if (person->setPassword(newPassword))
-    {
-        FileManager fm;
-
-        Client *client = dynamic_cast<Client *>(person);
-        Admin *admin = dynamic_cast<Admin *>(person);
-
-        if (client != nullptr)
-            fm.updateClient(*client);
-        else if (admin != nullptr)
-            fm.updateAdmin(*admin);
-
-        cout << "Password updated successfully!\n";
-    }
-    else
-    {
-        cout << "Invalid password!\n";
-    }
+static void skipRestOfLine() {
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 }
 
-// Client options
-bool ClientManager::clientOptions(Client *client)
-{
-    if (client == nullptr)
-        return false;
 
+static bool readNumber(double& value) {
+    if (cin >> value) {
+        skipRestOfLine();
+        return true;
+    }
+    cin.clear();
+    skipRestOfLine();
+    return false;
+}
+
+
+
+void ClientManager::printClientMenu() {
+    cout << "\n===== Client Menu =====" << endl;
+    cout << "1. Deposit" << endl;
+    cout << "2. Withdraw" << endl;
+    cout << "3. Transfer to another client" << endl;
+    cout << "4. Check balance" << endl;
+    cout << "5. Display my information" << endl;
+    cout << "6. Update password" << endl;
+    cout << "7. Logout" << endl;
+}
+
+void ClientManager::updatePassword(Person* person) {
+    string newPassword;
+    cout << "Password must be 8-20 characters with no spaces." << endl;
+    cout << "Enter new password: ";
+    getline(cin, newPassword);
+
+    if (person->setPassword(newPassword))
+        cout << "Password updated" << endl;
+    else
+        cout << "Invalid password, it was not changed" << endl;
+}
+
+Client* ClientManager::login(int id, string password) {
+    Client* client = findClient(id);
+    if (client != nullptr && client->getPassword() == password)
+        return client;
+    return nullptr;
+}
+
+bool ClientManager::clientOptions(Client* client) {
     FileManager fm;
-
+    int id = client->getId();   
     printClientMenu();
     cout << "Enter your choice: ";
 
     int choice;
-
-    if (!(cin >> choice))
-    {
+    if (!(cin >> choice)) {
+        if (cin.eof())
+            return false;      
         cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid choice!\n";
+        skipRestOfLine();
+        cout << "Invalid choice" << endl;
         return true;
     }
+    skipRestOfLine();
 
-    switch (choice)
-    {
+    double amount;
+
+    switch (choice) {
     case 1:
-        client->display();
+        cout << "Enter amount to deposit: ";
+        if (!readNumber(amount)) {
+            cout << "Invalid amount" << endl;
+            break;
+        }
+        client->deposit(amount);
+        fm.UpdateClient();
         break;
 
     case 2:
+        cout << "Enter amount to withdraw: ";
+        if (!readNumber(amount)) {
+            cout << "Invalid amount" << endl;
+            break;
+        }
+        client->withdraw(amount);
+        fm.UpdateClient();
+        break;
+
+    case 3: {
+        double recipientId;
+        cout << "Enter the recipient's ID: ";
+        if (!readNumber(recipientId)) {
+            cout << "Invalid ID" << endl;
+            break;
+        }
+        Client* recipient = findClient((int)recipientId);
+        if (recipient == nullptr) {
+            cout << "Client not found" << endl;
+            break;
+        }
+        if (recipient->getId() == id) {
+            cout << "You cannot transfer to yourself" << endl;
+            break;
+        }
+        cout << "Enter amount to transfer: ";
+        if (!readNumber(amount)) {
+            cout << "Invalid amount" << endl;
+            break;
+        }
+        client->transferTo(amount, *recipient);
+        fm.UpdateClient();
+        break;
+    }
+
+    case 4:
         client->checkBalance();
         break;
 
-    case 3:
-        updatePassword(client);
-        break;
-
-    case 4:
-    {
-        double amount;
-        cout << "Enter deposit amount: ";
-        cin >> amount;
-
-        client->deposit(amount);
-        fm.updateClient(*client);
-        break;
-    }
-
     case 5:
-    {
-        double amount;
-        cout << "Enter withdrawal amount: ";
-        cin >> amount;
-
-        client->withdraw(amount);
-        fm.updateClient(*client);
+        client->display();
         break;
-    }
 
     case 6:
-    {
-        int recipientId;
-        double amount;
-
-        cout << "Enter recipient ID: ";
-        cin >> recipientId;
-
-        cout << "Enter transfer amount: ";
-        cin >> amount;
-
-        vector<Client> clients = fm.getAllClients();
-        bool found = false;
-
-        for (int i = 0; i < clients.size(); i++)
-        {
-            if (clients[i].getId() == recipientId &&
-                recipientId != client->getId())
-            {
-                client->transferTo(amount, clients[i]);
-
-                fm.updateClient(*client);
-                fm.updateClient(clients[i]);
-
-                found = true;
-                break;
-            }
-        }
-
-        if (!found)
-            cout << "Recipient not found!\n";
-
+        updatePassword(client);
+        fm.UpdateClient();
         break;
-    }
 
     case 7:
-        cout << "Logging out...\n";
         return false;
 
     default:
-        cout << "Invalid choice!\n";
+        cout << "Invalid choice" << endl;
         break;
     }
 

@@ -11,15 +11,37 @@
 #include "Input.h"
 using namespace std;
 
+static Client* findClient(int id) {
+    for (size_t i = 0; i < Client::clients.size(); i++) {
+        if (Client::clients[i].getId() == id)
+            return &Client::clients[i];
+    }
+    return nullptr;
+}
+
+static Employee* findEmployee(int id) {
+    for (size_t i = 0; i < Employee::employees.size(); i++) {
+        if (Employee::employees[i].getId() == id)
+            return &Employee::employees[i];
+    }
+    return nullptr;
+}
+
+static Admin* findAdmin(int id) {
+    for (size_t i = 0; i < Admin::admins.size(); i++) {
+        if (Admin::admins[i].getId() == id)
+            return &Admin::admins[i];
+    }
+    return nullptr;
+}
 
 int Screens::loginAs() {
     loginOptions();
     cout << "Enter your choice: ";
-
     int choice;
     if (!(cin >> choice)) {
         if (cin.eof())
-            return 4;           // input ended: exit
+            return 4;
         cin.clear();
         skipRestOfLine();
         return -1;
@@ -31,7 +53,6 @@ int Screens::loginAs() {
 void Screens::loginScreen(int c) {
     double idValue;
     string password;
-
     if (!readDouble("Enter ID: ", idValue)) return;
     if (!readText("Enter password: ", password)) return;
     int id = (int)idValue;
@@ -75,13 +96,9 @@ void Screens::logout() {
 
 void Screens::runApp() {
     FileManager fm;
-
-    // Load the files into the vectors
     fm.fetchAllClients();
     fm.fetchAllEmployees();
     fm.fetchAllAdmins();
-
-    // First run: there must be at least one admin to log in with
     if (Admin::admins.empty()) {
         Admin admin;
         admin.setId(1);
@@ -91,33 +108,8 @@ void Screens::runApp() {
         fm.addAdmin(admin);
         cout << "First run: default admin created (ID 1, password admin1234)" << endl;
     }
-    static Client* findClient(int id) {
-    for (size_t i = 0; i < Client::clients.size(); i++) {
-        if (Client::clients[i].getId() == id)
-            return &Client::clients[i];
-    }
-    return nullptr;
-}
-
-static Employee* findEmployee(int id) {
-    for (size_t i = 0; i < Employee::employees.size(); i++) {
-        if (Employee::employees[i].getId() == id)
-            return &Employee::employees[i];
-    }
-    return nullptr;
-}
-
-static Admin* findAdmin(int id) {
-    for (size_t i = 0; i < Admin::admins.size(); i++) {
-        if (Admin::admins[i].getId() == id)
-            return &Admin::admins[i];
-    }
-    return nullptr;
-}
-
     bankName();
     welcome();
-
     while (true) {
         int c = loginAs();
         if (c == 4)
@@ -127,7 +119,6 @@ static Admin* findAdmin(int id) {
         else
             invalid(c);
     }
-
     cout << "Goodbye" << endl;
 }
 void Screens::bankName() {
