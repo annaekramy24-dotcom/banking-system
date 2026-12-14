@@ -44,3 +44,31 @@ bool AdminManager::AdminOptions(Admin* admin) {
 
     return true;
 }
+void AdminManager::printAdminMenu() {
+    cout << "\n===== Admin Menu =====\n";
+    cout << "1. Add New Client\n";
+    cout << "2. List All Clients\n";
+    cout << "3. Search for Client\n";
+    cout << "4. Edit Client Information\n";
+    cout << "5. Add New Employee\n";
+    cout << "6. List All Employees\n";
+    cout << "7. Search for Employee\n";
+    cout << "8. Edit Employee Information\n";
+    cout << "9. Display Admin Information\n";
+    cout << "10. Update Password\n";
+    cout << "11. Logout\n";
+}
+
+Admin* AdminManager::login(int id, string password) {
+    FileManager fm;
+    vector<Admin> admins = fm.getAllAdmins();
+
+    for (int i = 0; i < admins.size(); i++) {
+        if (admins[i].getId() == id &&
+            admins[i].getPassword() == password) {
+            return new Admin(admins[i]);
+        }
+    }
+
+    return nullptr;
+}
