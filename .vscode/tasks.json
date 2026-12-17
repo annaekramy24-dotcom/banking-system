@@ -1,0 +1,36 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build BankSystem",
+            "type": "process",
+            "command": "C:\\Program Files\\CodeBlocks\\MinGW\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "Admin.cpp",
+                "AdminManager.cpp",
+                "Client.cpp",
+                "ClientManager.cpp",
+                "Employee.cpp",
+                "Empolyee Manager.cpp",
+                "File Manager.cpp",
+                "FilesHelper.cpp",
+                "Parser.cpp",
+                "Screens.cpp",
+                "main.cpp",
+                "-o",
+                "BankSystem.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}
